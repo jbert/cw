@@ -12,7 +12,11 @@ import qualified CW.UI.Rect as Rect
 import CW.UI.Screen (Config (..))
 import qualified CW.UI.Screen as Screen
 
-data Scene = Scene {ticks :: Integer, drawables :: [UI.Drawer], confDrawables :: [UI.ConfigDrawer]}
+data Scene = Scene
+    { ticks :: Integer
+    , drawables :: [UI.Drawer]
+    , confDrawables :: [UI.ConfigDrawer]
+    }
 
 mk :: [(Char, Input)] -> Game.State -> Maybe Scene
 mk buttonInputs gs

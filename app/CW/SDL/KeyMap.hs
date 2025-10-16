@@ -1,4 +1,4 @@
-module CW.UI.KeyMap where
+module CW.SDL.KeyMap where
 
 import CW.UI.Button (Button (..))
 import qualified CW.UI.Button as Button

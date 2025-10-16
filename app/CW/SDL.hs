@@ -12,12 +12,12 @@ import GHC.Int
 import qualified SDL
 import qualified SDL.Font as TTF
 
+import CW.SDL.KeyMap (KeyMap)
+import qualified CW.SDL.KeyMap as KeyMap
 import CW.Scene (Scene)
 import qualified CW.Scene as Scene
 import CW.UI.Button (Button (..))
 import CW.UI.Input (Input (..))
-import CW.UI.KeyMap (KeyMap)
-import qualified CW.UI.KeyMap as KeyMap
 import CW.UI.Pt (Pt (..))
 import CW.UI.RegionMap (RegionMap)
 import qualified CW.UI.RegionMap as RegionMap
