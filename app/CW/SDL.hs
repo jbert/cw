@@ -43,12 +43,12 @@ toSDL p = do
     return $ SDL.P sp
 
 toSDLRect :: (MonadReader Config m) => Rect -> m (SDL.Rectangle CInt)
-toSDLRect (Rect bl tr) = do
-    sdlBL@(SDL.V2 bt lf) <- toSDLV2 bl
-    (SDL.V2 tp ri) <- toSDLV2 tr
-    let w = ri - lf
-    let h = tp - bt
-    return $ SDL.Rectangle (SDL.P sdlBL) (SDL.V2 w h)
+toSDLRect (Rect bl@(Pt b l) (Pt t r)) = do
+    sdlBL <- toSDLV2 bl
+    let w = r - l
+    let h = t - b
+    wh <- toSDLV2 (Pt w h)
+    return $ SDL.Rectangle (SDL.P sdlBL) wh
 
 toSDLColour :: RGB -> SDL.V4 Word8
 toSDLColour (RGB r g b) = SDL.V4 (toInt r) (toInt g) (toInt b) 255

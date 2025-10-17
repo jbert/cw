@@ -28,14 +28,18 @@
 - DONE inject size into grid, match with drawing size
 
 - DONE parameterise grid on entity type
-- share grid code for heightmap
-- heightmap
-  - hardcode initially
+- DONE share grid code for heightmap
+- DONE heightmap
+  - DONE hardcode initially
   - serialise/deserialise to file?
-  - on different grid size
-- draw heightmap
-  - filled rectangle on grid scale
+  - DONE on different grid size
+- DONE draw heightmap
+  - DONE filled rectangle on grid scale
   - can we add/do we want contour lines?
+
+- DONE overdraw the heightmap rectangles to avoid edges
+  - DONE or round-up width+height somehow?
+
 - generate heightmap (tuned perlin noise)?
 
 - highlight selected button?

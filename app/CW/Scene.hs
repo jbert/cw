@@ -1,7 +1,5 @@
 module CW.Scene where
 
-import Debug.Trace
-
 import qualified Data.Bifunctor as Bifunctor
 
 import qualified CW.Game as Game
@@ -43,7 +41,7 @@ mk w buttonInputs gs
     confDrawer = mkUI buttonInputs
 
 drawHeightMap :: HeightMap -> [UI.RectFiller]
-drawHeightMap hm = trace ("RPS: " ++ show rectPairs) (map (\(h, r) -> UI.fillRect (RGB.scale h baseColour) r) rectPairs)
+drawHeightMap hm = map (\(h, r) -> UI.fillRect (RGB.scale h baseColour) r) rectPairs
   where
     -- drawHeightMap hm = map (\(h, r) -> UI.fillRect baseColour r) rectPairs
 
