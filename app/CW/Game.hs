@@ -9,7 +9,7 @@ import qualified CW.UI.Pt as UI.Pt
 data State = State
     { ticks :: Integer
     , shouldQuit :: Bool
-    , buildingGrid :: Grid
+    , buildingGrid :: Grid Building
     , buildingMode :: Building
     }
     deriving (Show)

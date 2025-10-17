@@ -27,8 +27,8 @@
 - DONE remove Pt from Building
 - DONE inject size into grid, match with drawing size
 
-- parameterise grid on entity type
-  - share grid code for heightmap
+- DONE parameterise grid on entity type
+- share grid code for heightmap
 - heightmap
   - hardcode initially
   - serialise/deserialise to file?
