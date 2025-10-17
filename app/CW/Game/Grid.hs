@@ -11,11 +11,8 @@ import qualified CW.UI.Pt as UI
 data Grid = Grid {cellWidth :: Double, buildings :: Map Pt Building}
     deriving (Show, Eq)
 
-theCellWidth :: Double
-theCellWidth = 0.1
-
-empty :: Grid
-empty = Grid theCellWidth Map.empty
+mk :: Double -> Grid
+mk w = Grid w Map.empty
 
 within :: UI.Pt -> Bool
 within (UI.Pt x y) = and [0 <= x, x <= 1.0, 0 <= y, y <= 1.0]

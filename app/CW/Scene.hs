@@ -21,21 +21,21 @@ data Scene = Scene
     , confDrawables :: [UI.ConfigDrawer]
     }
 
-mk :: [(Char, Input)] -> Game.State -> Maybe Scene
-mk buttonInputs gs
+mk :: Double -> [(Char, Input)] -> Game.State -> Maybe Scene
+mk w buttonInputs gs
     | Game.shouldQuit gs = Nothing
     | otherwise = Just $ Scene ts ds [confDrawer]
   where
     ts = Game.ticks gs
     g = Game.buildingGrid gs
     bs = Grid.toListUI g
-    ds = map drawBuilding bs
+    ds = map (drawBuilding w) bs
     confDrawer = mkUI buttonInputs
 
 -- cds = mkUI
 
-drawBuilding :: (Pt, Building) -> UI.Drawer
-drawBuilding (p, b) = case b of
+drawBuilding :: Double -> (Pt, Building) -> UI.Drawer
+drawBuilding w' (p, b) = case b of
     Building.Relay -> Circle.drawCircle c
       where
         c = Circle.mk p w
@@ -45,7 +45,7 @@ drawBuilding (p, b) = case b of
         tr = Pt.add p extent
         bl = Pt.sub p extent
   where
-    w = 0.1
+    w = w' / 2
 
 -- Right hand edge in Game coords (max x)
 rh :: Config -> Double

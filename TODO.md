@@ -25,6 +25,20 @@
 - DONE accumulate drawables
 - DONE snap drawables to grid
 - DONE remove Pt from Building
-- inject size into grid, match with drawing size
-- second click removes drawable
-  - use grid as input grid
+- DONE inject size into grid, match with drawing size
+
+- parameterise grid on entity type
+  - share grid code for heightmap
+- heightmap
+  - hardcode initially
+  - serialise/deserialise to file?
+  - on different grid size
+- draw heightmap
+  - filled rectangle on grid scale
+  - can we add/do we want contour lines?
+- generate heightmap (tuned perlin noise)?
+
+- highlight selected button?
+
+- add 'None' buildingMode (Nothing)
+  - Space sets None

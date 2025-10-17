@@ -24,5 +24,5 @@ addBuilding s p = case mgp of
     grid = buildingGrid s
     mgp = Grid.snap grid p
 
-initialState :: State
-initialState = State 0 False Grid.empty Building.Relay
+initialState :: Double -> State
+initialState w = State 0 False (Grid.mk w) Building.Relay
