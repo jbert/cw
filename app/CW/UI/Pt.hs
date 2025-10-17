@@ -6,6 +6,9 @@ data Pt = Pt Double Double
 mk :: Double -> Double -> Pt
 mk = Pt
 
+zero :: Pt
+zero = Pt 0 0
+
 add :: Pt -> Pt -> Pt
 add (Pt ax ay) (Pt bx by) = Pt (ax + bx) (ay + by)
 

@@ -22,7 +22,7 @@
 - DONE have "last pressed button" state
 - DONE controls whether click draws square or circle
 - DONE keyboard shortcuts (1/2) for buttons in info bar
-- accumulate drawables
+- DONE accumulate drawables
 - snap drawables to grid
 - second click removes drawable
   - use grid as input grid

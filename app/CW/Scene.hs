@@ -24,24 +24,23 @@ mk buttonInputs gs
     | otherwise = Just $ Scene ts ds [confDrawer]
   where
     ts = Game.ticks gs
-    ds = mkDrawers (Game.lastClick gs) (Game.buildingMode gs)
+    ds = map drawBuilding $ Game.buildings gs
     confDrawer = mkUI buttonInputs
 
 -- cds = mkUI
 
-mkDrawers :: Maybe Pt -> Game.Building -> [UI.Drawer]
-mkDrawers Nothing _ = []
-mkDrawers (Just p) m = case m of
-    Game.Relay -> [Circle.drawCircle c]
+drawBuilding :: Game.Building -> UI.Drawer
+drawBuilding b = case b of
+    Game.Relay p -> Circle.drawCircle c
       where
-        r = 0.1
-        c = Circle.mk p r
-    Game.Blaster -> [UI.drawRect (Rect.mk bl tr)]
+        c = Circle.mk p w
+    Game.Blaster p -> UI.drawRect (Rect.mk bl tr)
       where
-        sz = 0.1
-        extent = Pt (sz / 2) (sz / 2)
+        extent = Pt w w
         tr = Pt.add p extent
         bl = Pt.sub p extent
+  where
+    w = 0.1
 
 -- Right hand edge in Game coords (max x)
 rh :: Config -> Double
