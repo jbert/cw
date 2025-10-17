@@ -7,25 +7,31 @@ import qualified Data.Map as Map
 import CW.Game.Grid.Pt (Pt (..))
 import qualified CW.UI.Pt as UI
 
-data Grid a = Grid {cellWidth :: Double, buildings :: Map Pt a}
+data Grid a = Grid {defaultVal :: a, cellWidth :: Double, entities :: Map Pt a}
     deriving (Show, Eq)
 
-mk :: Double -> Grid a
-mk w = Grid w Map.empty
+mk :: a -> Double -> Grid a
+mk d w = Grid d w Map.empty
 
 within :: UI.Pt -> Bool
 within (UI.Pt x y) = and [0 <= x, x <= 1.0, 0 <= y, y <= 1.0]
 
 toList :: Grid a -> [(Pt, a)]
-toList (Grid _ m) = Map.toList m
+toList (Grid _ _ m) = Map.toList m
 
 toListUI :: Grid a -> [(UI.Pt, a)]
 toListUI g = map (Bifunctor.first (toUI g)) $ toList g
 
 set :: Grid a -> Pt -> a -> Grid a
-set g p b = g{buildings = Map.insert p b m}
+set g p b = g{entities = Map.insert p b m}
   where
-    m = buildings g
+    m = entities g
+
+get :: Grid a -> Pt -> a
+get (Grid def _ m) p = Map.findWithDefault def p m
+
+size :: Grid a -> Int
+size (Grid _ w _) = round (1.0 / w)
 
 snap :: Grid a -> UI.Pt -> Maybe Pt
 snap g upt@(UI.Pt x y)

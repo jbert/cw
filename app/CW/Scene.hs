@@ -1,15 +1,23 @@
 module CW.Scene where
 
+import Debug.Trace
+
+import qualified Data.Bifunctor as Bifunctor
+
 import qualified CW.Game as Game
 import CW.Game.Building (Building)
 import qualified CW.Game.Building as Building
 import qualified CW.Game.Grid as Grid
+import qualified CW.Game.Grid.Pt as G
+import CW.Game.HeightMap (HeightMap)
 import qualified CW.UI as UI
 import CW.UI.Button (Button (..))
 import qualified CW.UI.Circle as Circle
 import CW.UI.Input (Input (..))
 import CW.UI.Pt (Pt (..))
 import qualified CW.UI.Pt as Pt
+import CW.UI.RGB (RGB (..))
+import qualified CW.UI.RGB as RGB
 import CW.UI.Rect (Rect (..))
 import qualified CW.UI.Rect as Rect
 import CW.UI.Screen (Config (..))
@@ -18,21 +26,35 @@ import qualified CW.UI.Screen as Screen
 data Scene = Scene
     { ticks :: Integer
     , drawables :: [UI.Drawer]
-    , confDrawables :: [UI.ConfigDrawer]
+    , buttonConfDrawables :: [UI.ConfigDrawer]
+    , rectFillables :: [UI.RectFiller]
     }
 
 mk :: Double -> [(Char, Input)] -> Game.State -> Maybe Scene
 mk w buttonInputs gs
     | Game.shouldQuit gs = Nothing
-    | otherwise = Just $ Scene ts ds [confDrawer]
+    | otherwise = Just $ Scene ts ds [confDrawer] dhm
   where
     ts = Game.ticks gs
     g = Game.buildingGrid gs
     bs = Grid.toListUI g
     ds = map (drawBuilding w) bs
+    dhm = drawHeightMap (Game.heightMap gs)
     confDrawer = mkUI buttonInputs
 
--- cds = mkUI
+drawHeightMap :: HeightMap -> [UI.RectFiller]
+drawHeightMap hm = trace ("RPS: " ++ show rectPairs) (map (\(h, r) -> UI.fillRect (RGB.scale h baseColour) r) rectPairs)
+  where
+    -- drawHeightMap hm = map (\(h, r) -> UI.fillRect baseColour r) rectPairs
+
+    baseColour = RGB 1.0 0.0 0.0
+    sz = Grid.size hm - 1
+    w = Grid.cellWidth hm
+    gpts = [G.Pt ix iy | ix <- [0 .. sz], iy <- [0 .. sz]]
+    -- gpts = [G.Pt ix iy | ix <- [0 .. 30], iy <- [0 .. 30]]
+    gridPtPairs gpt@(G.Pt ix iy) = (Grid.get hm gpt, Pt (w * fromIntegral ix) (w * fromIntegral iy))
+    ptPairs = map gridPtPairs gpts
+    rectPairs = map (Bifunctor.second (\p -> Rect p $ Pt.add p (Pt w w))) ptPairs
 
 drawBuilding :: Double -> (Pt, Building) -> UI.Drawer
 drawBuilding w' (p, b) = case b of
@@ -44,6 +66,7 @@ drawBuilding w' (p, b) = case b of
         extent = Pt w w
         tr = Pt.add p extent
         bl = Pt.sub p extent
+    Building.None -> UI.drawNothing
   where
     w = w' / 2
 

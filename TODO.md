@@ -42,3 +42,7 @@
 
 - add 'None' buildingMode (Nothing)
   - Space sets None
+  - ButtonCancel drawn at bottom (only when mode is not None)
+
+- redo the text placement using toSDLRect
+  - rename toSDLRect?

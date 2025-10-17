@@ -9,6 +9,7 @@ import qualified Data.Maybe as Maybe
 import qualified Data.Text as Text
 import Foreign.C.Types
 import GHC.Int
+import GHC.Word
 import qualified SDL
 import qualified SDL.Font as TTF
 
@@ -16,9 +17,11 @@ import CW.SDL.KeyMap (KeyMap)
 import qualified CW.SDL.KeyMap as KeyMap
 import CW.Scene (Scene)
 import qualified CW.Scene as Scene
-import CW.UI.Button (Button (..))
+import CW.UI.Button (Button)
 import CW.UI.Input (Input (..))
 import CW.UI.Pt (Pt (..))
+import CW.UI.RGB (RGB (..))
+import CW.UI.Rect (Rect (..))
 import CW.UI.RegionMap (RegionMap)
 import qualified CW.UI.RegionMap as RegionMap
 import CW.UI.Screen (Config (..))
@@ -38,6 +41,19 @@ toSDL :: (MonadReader Config m) => Pt -> m (SDL.Point SDL.V2 CInt)
 toSDL p = do
     sp <- toSDLV2 p
     return $ SDL.P sp
+
+toSDLRect :: (MonadReader Config m) => Rect -> m (SDL.Rectangle CInt)
+toSDLRect (Rect bl tr) = do
+    sdlBL@(SDL.V2 bt lf) <- toSDLV2 bl
+    (SDL.V2 tp ri) <- toSDLV2 tr
+    let w = ri - lf
+    let h = tp - bt
+    return $ SDL.Rectangle (SDL.P sdlBL) (SDL.V2 w h)
+
+toSDLColour :: RGB -> SDL.V4 Word8
+toSDLColour (RGB r g b) = SDL.V4 (toInt r) (toInt g) (toInt b) 255
+  where
+    toInt x = round (x * 255)
 
 fromSDL :: (MonadReader Config m) => SDL.Point SDL.V2 GHC.Int.Int32 -> m Pt
 fromSDL (SDL.P (SDL.V2 x y)) = do
@@ -69,6 +85,15 @@ drawLine conf renderer (p1, p2) = do
     sp2 <- runReaderT (toSDL p2) conf
     SDL.drawLine renderer sp1 sp2
 
+fillRect :: Config -> SDL.Renderer -> Rect -> RGB -> IO ()
+fillRect conf renderer rect rgb = do
+    let sdlRect = runReader (toSDLRect rect) conf
+    let sdlColour = toSDLColour rgb
+    SDL.rendererDrawColor renderer SDL.$= sdlColour
+    let fg = fgColour conf
+    SDL.fillRect renderer (Just sdlRect)
+    SDL.rendererDrawColor renderer SDL.$= fg
+
 drawScene :: (MonadIO m, MonadReader Config m) => SDL.Renderer -> Scene -> m [Button]
 drawScene renderer scene = do
     bg <- asks bgColour
@@ -79,12 +104,10 @@ drawScene renderer scene = do
     SDL.clear renderer
     SDL.rendererDrawColor renderer SDL.$= fg
 
-    let ls = [(Pt 0.1 0.1, Pt 0.8 0.8)]
-
     conf <- ask
-    liftIO $ mapM_ (drawLine conf renderer) ls
+    buttons' <- liftIO $ mapM (\dc -> dc conf (drawLine conf renderer)) (Scene.buttonConfDrawables scene)
+    liftIO $ mapM_ (\fr -> fr (fillRect conf renderer)) (Scene.rectFillables scene)
     liftIO $ mapM_ (\d -> d (drawLine conf renderer)) $ Scene.drawables scene
-    buttons' <- liftIO $ mapM (\dc -> dc conf (drawLine conf renderer)) (Scene.confDrawables scene)
     let buttons = concat buttons'
 
     surface <- TTF.solid fnt fg $ Text.pack $ show (Scene.ticks scene)
@@ -108,7 +131,7 @@ sdlLoop renderer sceneChan inputChan = do
             buttons <- drawScene renderer sc
             let rm = RegionMap.fromButtons buttons
             let km = KeyMap.fromButtons buttons
-            minputs <- mapM ((eventToInput km) . SDL.eventPayload) events
+            minputs <- mapM (eventToInput km . SDL.eventPayload) events
             let inputs = Maybe.catMaybes minputs
             let inputs' = findButtons rm inputs
             liftIO $ writeChan inputChan inputs'

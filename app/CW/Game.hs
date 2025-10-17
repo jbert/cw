@@ -11,6 +11,7 @@ data State = State
     , shouldQuit :: Bool
     , buildingGrid :: Grid Building
     , buildingMode :: Building
+    , heightMap :: Grid Double
     }
     deriving (Show)
 
@@ -24,5 +25,5 @@ addBuilding s p = case mgp of
     grid = buildingGrid s
     mgp = Grid.snap grid p
 
-initialState :: Double -> State
-initialState w = State 0 False (Grid.mk w) Building.Relay
+mk :: Double -> Grid Double -> State
+mk buildingGridWidth = State 0 False (Grid.mk Building.None buildingGridWidth) Building.None

@@ -5,6 +5,7 @@ import Control.Monad.State
 
 import qualified CW.Game as Game
 import qualified CW.Game.Building as Building
+import qualified CW.Game.HeightMap as HeightMap
 import qualified CW.SDL as SDL
 import CW.Scene (Scene)
 import qualified CW.Scene as Scene
@@ -52,7 +53,8 @@ gameLoop sceneChan inputChan = do
 
 gameMain :: Chan (Maybe Scene) -> Chan [Input] -> IO ()
 gameMain sceneChan inputChan = do
-    gs <- execStateT (gameLoop sceneChan inputChan) (Game.initialState gridWidth)
+    let hm = HeightMap.mk (gridWidth / 4)
+    gs <- execStateT (gameLoop sceneChan inputChan) (Game.mk gridWidth hm)
     print gs
     return ()
 

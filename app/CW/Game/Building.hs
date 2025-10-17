@@ -1,4 +1,4 @@
 module CW.Game.Building where
 
-data Building = Relay | Blaster
+data Building = None | Relay | Blaster
     deriving (Show, Eq)
