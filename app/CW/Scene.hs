@@ -1,6 +1,9 @@
 module CW.Scene where
 
 import qualified CW.Game as Game
+import CW.Game.Building (Building)
+import qualified CW.Game.Building as Building
+import qualified CW.Game.Grid as Grid
 import qualified CW.UI as UI
 import CW.UI.Button (Button (..))
 import qualified CW.UI.Circle as Circle
@@ -24,17 +27,19 @@ mk buttonInputs gs
     | otherwise = Just $ Scene ts ds [confDrawer]
   where
     ts = Game.ticks gs
-    ds = map drawBuilding $ Game.buildings gs
+    g = Game.buildingGrid gs
+    bs = Grid.toListUI g
+    ds = map drawBuilding bs
     confDrawer = mkUI buttonInputs
 
 -- cds = mkUI
 
-drawBuilding :: Game.Building -> UI.Drawer
-drawBuilding b = case b of
-    Game.Relay p -> Circle.drawCircle c
+drawBuilding :: (Pt, Building) -> UI.Drawer
+drawBuilding (p, b) = case b of
+    Building.Relay _ -> Circle.drawCircle c
       where
         c = Circle.mk p w
-    Game.Blaster p -> UI.drawRect (Rect.mk bl tr)
+    Building.Blaster _ -> UI.drawRect (Rect.mk bl tr)
       where
         extent = Pt w w
         tr = Pt.add p extent

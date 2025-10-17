@@ -24,5 +24,6 @@
 - DONE keyboard shortcuts (1/2) for buttons in info bar
 - DONE accumulate drawables
 - snap drawables to grid
+- remove Pt from Building
 - second click removes drawable
   - use grid as input grid

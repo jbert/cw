@@ -15,6 +15,9 @@ executable cw
     main-is:          Main.hs
     other-modules:
         , CW.Game
+        , CW.Game.Building
+        , CW.Game.Grid
+        , CW.Game.Grid.Pt
         , CW.SDL
         , CW.SDL.KeyMap
         , CW.Scene

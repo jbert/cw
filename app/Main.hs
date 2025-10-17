@@ -4,6 +4,7 @@ import Control.Concurrent
 import Control.Monad.State
 
 import qualified CW.Game as Game
+import qualified CW.Game.Building as Building
 import qualified CW.SDL as SDL
 import CW.Scene (Scene)
 import qualified CW.Scene as Scene
@@ -20,9 +21,9 @@ handleInput Quit = do
 handleInput (Mouse p) = do
     modify (`Game.addBuilding` p)
 handleInput ButtonCircle = do
-    modify (\s -> s{Game.buildingMode = Game.relayZero})
+    modify (\s -> s{Game.buildingMode = Building.relayZero})
 handleInput ButtonSquare = do
-    modify (\s -> s{Game.buildingMode = Game.blasterZero})
+    modify (\s -> s{Game.buildingMode = Building.blasterZero})
 
 handleInputs :: Chan [Input] -> StateT Game.State IO ()
 handleInputs inputChan = do

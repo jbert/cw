@@ -1,34 +1,28 @@
 module CW.Game where
 
-import CW.UI.Pt (Pt (..))
-import qualified CW.UI.Pt as Pt
-
-data Building = Relay {at :: Pt} | Blaster {at :: Pt}
-    deriving (Show, Eq)
-
--- Avoid a Maybe Pt by having zeros of the buildings
-relayZero :: Building
-relayZero = Relay Pt.zero
-blasterZero :: Building
-blasterZero = Blaster Pt.zero
+import CW.Game.Building (Building)
+import qualified CW.Game.Building as Building
+import CW.Game.Grid (Grid)
+import qualified CW.Game.Grid as Grid
+import qualified CW.UI.Pt as UI.Pt
 
 data State = State
     { ticks :: Integer
     , shouldQuit :: Bool
-    , buildings :: [Building]
+    , buildingGrid :: Grid
     , buildingMode :: Building
     }
     deriving (Show)
 
-inGrid :: Pt -> Bool
-inGrid (Pt x y) = and [0 <= x, x <= 1.0, 0 <= y, y <= 1.0]
-
-addBuilding :: State -> Pt -> State
-addBuilding s p
-    | inGrid p = s{buildings = newBuilding : buildings s}
-    | otherwise = s
+addBuilding :: State -> UI.Pt.Pt -> State
+addBuilding s p = case mgp of
+    (Just gp) -> s{buildingGrid = Grid.set grid gp newBuilding}
+      where
+        newBuilding = (buildingMode s){Building.at = gp}
+    Nothing -> s
   where
-    newBuilding = (buildingMode s){at = p}
+    grid = buildingGrid s
+    mgp = Grid.snap grid p
 
 initialState :: State
-initialState = State 0 False [] (Relay Pt.zero)
+initialState = State 0 False Grid.empty Building.relayZero
