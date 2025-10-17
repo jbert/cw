@@ -36,10 +36,10 @@ mk buttonInputs gs
 
 drawBuilding :: (Pt, Building) -> UI.Drawer
 drawBuilding (p, b) = case b of
-    Building.Relay _ -> Circle.drawCircle c
+    Building.Relay -> Circle.drawCircle c
       where
         c = Circle.mk p w
-    Building.Blaster _ -> UI.drawRect (Rect.mk bl tr)
+    Building.Blaster -> UI.drawRect (Rect.mk bl tr)
       where
         extent = Pt w w
         tr = Pt.add p extent

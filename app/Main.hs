@@ -21,9 +21,9 @@ handleInput Quit = do
 handleInput (Mouse p) = do
     modify (`Game.addBuilding` p)
 handleInput ButtonCircle = do
-    modify (\s -> s{Game.buildingMode = Building.relayZero})
+    modify (\s -> s{Game.buildingMode = Building.Relay})
 handleInput ButtonSquare = do
-    modify (\s -> s{Game.buildingMode = Building.blasterZero})
+    modify (\s -> s{Game.buildingMode = Building.Blaster})
 
 handleInputs :: Chan [Input] -> StateT Game.State IO ()
 handleInputs inputChan = do

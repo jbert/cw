@@ -18,11 +18,11 @@ addBuilding :: State -> UI.Pt.Pt -> State
 addBuilding s p = case mgp of
     (Just gp) -> s{buildingGrid = Grid.set grid gp newBuilding}
       where
-        newBuilding = (buildingMode s){Building.at = gp}
+        newBuilding = buildingMode s
     Nothing -> s
   where
     grid = buildingGrid s
     mgp = Grid.snap grid p
 
 initialState :: State
-initialState = State 0 False Grid.empty Building.relayZero
+initialState = State 0 False Grid.empty Building.Relay
