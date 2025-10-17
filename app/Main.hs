@@ -20,9 +20,9 @@ handleInput Quit = do
 handleInput (Mouse p) = do
     modify (\s -> s{Game.lastClick = Just p})
 handleInput ButtonCircle = do
-    modify (\s -> s{Game.mode = Game.Circle})
+    modify (\s -> s{Game.buildingMode = Game.Relay})
 handleInput ButtonSquare = do
-    modify (\s -> s{Game.mode = Game.Square})
+    modify (\s -> s{Game.buildingMode = Game.Blaster})
 
 handleInputs :: Chan [Input] -> StateT Game.State IO ()
 handleInputs inputChan = do

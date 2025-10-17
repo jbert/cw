@@ -2,16 +2,16 @@ module CW.Game where
 
 import CW.UI.Pt (Pt)
 
-data Mode = Square | Circle
+data Building = Relay | Blaster
     deriving (Show, Eq)
 
 data State = State
     { ticks :: Integer
     , shouldQuit :: Bool
     , lastClick :: Maybe Pt
-    , mode :: Mode
+    , buildingMode :: Building
     }
     deriving (Show)
 
 initialState :: State
-initialState = State 0 False Nothing Circle
+initialState = State 0 False Nothing Relay
