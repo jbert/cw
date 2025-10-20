@@ -19,6 +19,9 @@ within (UI.Pt x y) = and [0 <= x, x <= 1.0, 0 <= y, y <= 1.0]
 toList :: Grid a -> [(Pt, a)]
 toList (Grid _ _ m) = Map.toList m
 
+fromList :: a -> Double -> [(Pt, a)] -> Grid a
+fromList def w l = Grid def w $ Map.fromList l
+
 toListUI :: Grid a -> [(UI.Pt, a)]
 toListUI g = map (Bifunctor.first (toUI g)) $ toList g
 

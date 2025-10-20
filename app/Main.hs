@@ -2,6 +2,7 @@ module Main where
 
 import Control.Concurrent
 import Control.Monad.State
+import qualified System.Random as Random
 
 import qualified CW.Game as Game
 import qualified CW.Game.Building as Building
@@ -56,8 +57,12 @@ gameLoop sceneChan inputChan = do
 
 gameMain :: Chan (Maybe Scene) -> Chan [Input] -> IO ()
 gameMain sceneChan inputChan = do
-    let hm = HeightMap.mk heightmapGridWidth
-    let initialState = Game.mk buildingGridWidth hm
+    -- let hm = HeightMap.mk heightmapGridWidth
+    let
+        seed = 1234
+        g = Random.mkStdGen seed
+        hm = HeightMap.gen g heightmapGridWidth
+        initialState = Game.mk buildingGridWidth hm
     gs <- execStateT (gameLoop sceneChan inputChan) initialState
     print gs
     return ()
