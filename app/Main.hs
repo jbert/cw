@@ -4,6 +4,8 @@ import Control.Concurrent
 import Control.Monad.State
 
 import qualified CW.Game as Game
+import qualified CW.Game.Building as Building
+import qualified CW.Game.HeightMap as HeightMap
 import qualified CW.SDL as SDL
 import CW.Scene (Scene)
 import qualified CW.Scene as Scene
@@ -18,11 +20,11 @@ handleInput :: Input -> StateT Game.State IO ()
 handleInput Quit = do
     modify (\s -> s{Game.shouldQuit = True})
 handleInput (Mouse p) = do
-    modify (\s -> s{Game.lastClick = Just p})
+    modify (`Game.addBuilding` p)
 handleInput ButtonCircle = do
-    modify (\s -> s{Game.mode = Game.Circle})
+    modify (\s -> s{Game.buildingMode = Building.Relay})
 handleInput ButtonSquare = do
-    modify (\s -> s{Game.mode = Game.Square})
+    modify (\s -> s{Game.buildingMode = Building.Blaster})
 
 handleInputs :: Chan [Input] -> StateT Game.State IO ()
 handleInputs inputChan = do
@@ -35,11 +37,17 @@ buttonInputs =
     , ('2', ButtonSquare)
     ]
 
+buildingGridWidth :: Double
+buildingGridWidth = 0.01
+
+heightmapGridWidth :: Double
+heightmapGridWidth = buildingGridWidth / 2
+
 gameLoop :: Chan (Maybe Scene) -> Chan [Input] -> StateT Game.State IO ()
 gameLoop sceneChan inputChan = do
     tick
     gs <- get
-    let scene = Scene.mk buttonInputs gs
+    let scene = Scene.mk buildingGridWidth buttonInputs gs
     liftIO $ writeChan sceneChan scene
     handleInputs inputChan
     liftIO $ threadDelay (20 * 1000)
@@ -48,7 +56,9 @@ gameLoop sceneChan inputChan = do
 
 gameMain :: Chan (Maybe Scene) -> Chan [Input] -> IO ()
 gameMain sceneChan inputChan = do
-    gs <- execStateT (gameLoop sceneChan inputChan) Game.initialState
+    let hm = HeightMap.mk heightmapGridWidth
+    let initialState = Game.mk buildingGridWidth hm
+    gs <- execStateT (gameLoop sceneChan inputChan) initialState
     print gs
     return ()
 

@@ -22,7 +22,41 @@
 - DONE have "last pressed button" state
 - DONE controls whether click draws square or circle
 - DONE keyboard shortcuts (1/2) for buttons in info bar
-- accumulate drawables
-- snap drawables to grid
-- second click removes drawable
-  - use grid as input grid
+- DONE accumulate drawables
+- DONE snap drawables to grid
+- DONE remove Pt from Building
+- DONE inject size into grid, match with drawing size
+
+- DONE parameterise grid on entity type
+- DONE share grid code for heightmap
+- DONE heightmap
+  - DONE hardcode initially
+  - serialise/deserialise to file?
+  - DONE on different grid size
+- DONE draw heightmap
+  - DONE filled rectangle on grid scale
+  - can we add/do we want contour lines?
+
+- DONE overdraw the heightmap rectangles to avoid edges
+  - DONE or round-up width+height somehow?
+
+- generate heightmap (tuned perlin noise)?
+  - perlin:
+    - choose a grid
+    - generate a random vector for each grid point
+    - within the grid, for each corner, take dot product of vector from that corner with the vector
+      of the corner
+    - sum these values
+  - always zero at grid points
+  - smoothing?
+  - https://rtouti.github.io/graphics/perlin-noise-algorithm
+    - FBM?
+
+- highlight selected button?
+
+- add 'None' buildingMode (Nothing)
+  - Space sets None
+  - ButtonCancel drawn at bottom (only when mode is not None)
+
+- redo the text placement using toSDLRect
+  - rename toSDLRect?

@@ -1,17 +1,29 @@
 module CW.Game where
 
-import CW.UI.Pt (Pt)
-
-data Mode = Square | Circle
-    deriving (Show, Eq)
+import CW.Game.Building (Building)
+import qualified CW.Game.Building as Building
+import CW.Game.Grid (Grid)
+import qualified CW.Game.Grid as Grid
+import qualified CW.UI.Pt as UI.Pt
 
 data State = State
     { ticks :: Integer
     , shouldQuit :: Bool
-    , lastClick :: Maybe Pt
-    , mode :: Mode
+    , buildingGrid :: Grid Building
+    , buildingMode :: Building
+    , heightMap :: Grid Double
     }
     deriving (Show)
 
-initialState :: State
-initialState = State 0 False Nothing Circle
+addBuilding :: State -> UI.Pt.Pt -> State
+addBuilding s p = case mgp of
+    (Just gp) -> s{buildingGrid = Grid.set grid gp newBuilding}
+      where
+        newBuilding = buildingMode s
+    Nothing -> s
+  where
+    grid = buildingGrid s
+    mgp = Grid.snap grid p
+
+mk :: Double -> Grid Double -> State
+mk buildingGridWidth = State 0 False (Grid.mk Building.None buildingGridWidth) Building.None
