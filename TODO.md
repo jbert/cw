@@ -41,6 +41,16 @@
   - DONE or round-up width+height somehow?
 
 - generate heightmap (tuned perlin noise)?
+  - perlin:
+    - choose a grid
+    - generate a random vector for each grid point
+    - within the grid, for each corner, take dot product of vector from that corner with the vector
+      of the corner
+    - sum these values
+  - always zero at grid points
+  - smoothing?
+  - https://rtouti.github.io/graphics/perlin-noise-algorithm
+    - FBM?
 
 - highlight selected button?
 

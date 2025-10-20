@@ -37,14 +37,17 @@ buttonInputs =
     , ('2', ButtonSquare)
     ]
 
-gridWidth :: Double
-gridWidth = 0.05
+buildingGridWidth :: Double
+buildingGridWidth = 0.01
+
+heightmapGridWidth :: Double
+heightmapGridWidth = buildingGridWidth / 2
 
 gameLoop :: Chan (Maybe Scene) -> Chan [Input] -> StateT Game.State IO ()
 gameLoop sceneChan inputChan = do
     tick
     gs <- get
-    let scene = Scene.mk gridWidth buttonInputs gs
+    let scene = Scene.mk buildingGridWidth buttonInputs gs
     liftIO $ writeChan sceneChan scene
     handleInputs inputChan
     liftIO $ threadDelay (20 * 1000)
@@ -53,8 +56,9 @@ gameLoop sceneChan inputChan = do
 
 gameMain :: Chan (Maybe Scene) -> Chan [Input] -> IO ()
 gameMain sceneChan inputChan = do
-    let hm = HeightMap.mk (gridWidth / 4)
-    gs <- execStateT (gameLoop sceneChan inputChan) (Game.mk gridWidth hm)
+    let hm = HeightMap.mk heightmapGridWidth
+    let initialState = Game.mk buildingGridWidth hm
+    gs <- execStateT (gameLoop sceneChan inputChan) initialState
     print gs
     return ()
 
