@@ -7,10 +7,17 @@ import CW.Game.Grid (Grid)
 import qualified CW.Game.Grid as Grid
 import CW.Game.Grid.Pt (Pt (..))
 
+-- import qualified CW.Game.HeightMap.Perlin as Perlin
+
 type HeightMap = Grid Double
 
 mk :: Double -> HeightMap
-mk w = List.foldr (\p g -> Grid.set g p 0.5) hm pts
+mk w = fromFunc w f
+  where
+    f _ = 0.5
+
+fromFunc :: Double -> (Pt -> Double) -> HeightMap
+fromFunc w f = List.foldr (\p g -> Grid.set g p (f p)) hm pts
   where
     hm = empty w
     sz = size hm
@@ -34,3 +41,13 @@ gen g w = fromList w pairs
     pts = [Pt ix iy | ix <- [0 .. sz - 1], iy <- [0 .. sz - 1]]
     randomHeights = Random.uniformRs (0.0, 1.0) g
     pairs = zip pts randomHeights
+
+{-
+perlin :: (Random.SplitGen g) => g -> Double -> HeightMap
+perlin g w = undefined
+  where
+    perl = Perlin.mk g w
+    empty = Grid.mk 0.0 w
+    sz = Grid.size empty
+    pts = map (`Pt` (sz `div` 2)) [1 .. sz - 1]
+    -}

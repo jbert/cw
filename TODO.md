@@ -40,6 +40,12 @@
 - DONE overdraw the heightmap rectangles to avoid edges
   - DONE or round-up width+height somehow?
 
+- DONE implement "make heightmap from function" (UI.Pt -> Double)
+  - test with a couple of funcs
+
+- implement perlin data structure
+  - partially apply to get function suitable for mkFunc ctor
+
 - generate heightmap (tuned perlin noise)?
   - perlin:
     - choose a grid
