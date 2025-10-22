@@ -36,6 +36,11 @@ get (Grid def _ m) p = Map.findWithDefault def p m
 size :: Grid a -> Int
 size (Grid _ w _) = round (1.0 / w)
 
+pts :: Grid a -> [Pt]
+pts grid = [Pt ix iy | ix <- [0 .. sz - 1], iy <- [0 .. sz - 1]]
+  where
+    sz = size grid
+
 snap :: Grid a -> UI.Pt -> Maybe Pt
 snap g upt@(UI.Pt x y)
     | within upt = Just p
