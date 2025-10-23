@@ -4,6 +4,7 @@ import CW.Game.Building (Building)
 import qualified CW.Game.Building as Building
 import CW.Game.Grid (Grid)
 import qualified CW.Game.Grid as Grid
+import CW.Game.HeightMap (HeightMap)
 import qualified CW.UI.Pt as UI.Pt
 
 data State = State
@@ -11,7 +12,7 @@ data State = State
     , shouldQuit :: Bool
     , buildingGrid :: Grid Building
     , buildingMode :: Building
-    , heightMap :: Grid Double
+    , heightMap :: HeightMap
     }
     deriving (Show)
 
@@ -26,4 +27,9 @@ addBuilding s p = case mgp of
     mgp = Grid.snap grid p
 
 mk :: Double -> Grid Double -> State
-mk buildingGridWidth = State 0 False (Grid.mk Building.None buildingGridWidth) Building.None
+mk buildingGridWidth =
+    State
+        0
+        False
+        (Grid.mk Building.None buildingGridWidth)
+        Building.None

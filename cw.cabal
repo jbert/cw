@@ -19,6 +19,7 @@ executable cw
         , CW.Game.Grid
         , CW.Game.Grid.Pt
         , CW.Game.HeightMap
+        , CW.Game.HeightMap.Perlin
         , CW.SDL
         , CW.SDL.KeyMap
         , CW.Scene

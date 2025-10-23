@@ -41,6 +41,9 @@ pts grid = [Pt ix iy | ix <- [0 .. sz - 1], iy <- [0 .. sz - 1]]
   where
     sz = size grid
 
+uiPts :: Grid a -> [UI.Pt]
+uiPts grid = map (toUI grid) (pts grid)
+
 snap :: Grid a -> UI.Pt -> Maybe Pt
 snap g upt@(UI.Pt x y)
     | within upt = Just p

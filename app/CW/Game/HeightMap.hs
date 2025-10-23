@@ -7,9 +7,9 @@ import CW.Game.Grid (Grid)
 import qualified CW.Game.Grid as Grid
 import CW.Game.Grid.Pt (Pt (..))
 
--- import qualified CW.UI.Pt as U
+import qualified CW.UI.Pt as U
 
--- import qualified CW.Game.HeightMap.Perlin as Perlin
+import qualified CW.Game.HeightMap.Perlin as Perlin
 
 type HeightMap = Grid Double
 
@@ -18,8 +18,12 @@ mk w = fromFunc w f
   where
     f _ = 0.5
 
-fromFunc :: Double -> (Pt -> Double) -> HeightMap
-fromFunc w f = List.foldr (\p g -> Grid.set g p (f p)) hm (Grid.pts hm)
+fromFunc :: Double -> (U.Pt -> Double) -> HeightMap
+fromFunc w f =
+    List.foldr
+        (\p g -> Grid.set g p (f $ Grid.toUI hm p))
+        hm
+        (Grid.pts hm)
   where
     hm = empty w
 
@@ -42,12 +46,7 @@ gen g w = fromList w pairs
     randomHeights = Random.uniformRs (0.0, 1.0) g
     pairs = zip pts randomHeights
 
-{-
-perlin :: (Random.SplitGen g) => g -> Double -> HeightMap
-perlin g w = fromFunc w (Perlin.sample perl . ptToPerlPt)
+perlin :: (Random.SplitGen g) => g -> Double -> Int -> HeightMap
+perlin g heightMapW numPerlCells = fromFunc heightMapW (Perlin.sample perl)
   where
-    -- perlin grid is coarser by this factor
-    perlStep = 10
-    perl = Perlin.mk g (w * perlStep)
-    ptToPerlPt (Pt ix iy) = U.Pt (fromIntegral ix / perlStep) (fromIntegral iy / perlStep)
-    -}
+    perl = Perlin.mk g numPerlCells
