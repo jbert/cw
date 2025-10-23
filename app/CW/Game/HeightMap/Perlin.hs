@@ -35,7 +35,8 @@ cellWidth :: Perlin -> Double
 cellWidth perl = 1.0 / fromIntegral (numCells perl)
 
 sample :: Perlin -> U.Pt -> Double
-sample perl uiPt = sum dots
+-- sample perl uiPt = trace ("SAMPLE: " ++ show v) v
+sample perl uiPt = v
   where
     w = cellWidth perl
     corns = corners perl uiPt
@@ -43,6 +44,10 @@ sample perl uiPt = sum dots
     uiCorns = map (toUI w) corns
     vs = map (`U.sub` uiPt) uiCorns
     dots = zipWith U.dot grads vs
+    -- empirically, values range from [-0.4 .. 0.4]
+    normalise x = (x + 0.4) / 0.8
+    sd = sum dots
+    v = normalise sd
 
 get :: Perlin -> Pt -> U.Pt
 get perl (Pt x y) = (perl !! y) !! x

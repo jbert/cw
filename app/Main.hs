@@ -64,7 +64,7 @@ gameMain :: Chan (Maybe Scene) -> Chan [Input] -> IO ()
 gameMain sceneChan inputChan = do
     -- let hm = HeightMap.mk heightmapGridWidth
     let
-        seed = 1234
+        seed = 4321
         g = Random.mkStdGen seed
         hm = HeightMap.perlin g buildingGridWidth 10
         initialState = Game.mk buildingGridWidth hm

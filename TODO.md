@@ -43,16 +43,17 @@
 - DONE implement "make heightmap from function" (UI.Pt -> Double)
   - test with a couple of funcs
 
-- implement perlin data structure
-  - partially apply to get function suitable for mkFunc ctor
+- DONE implement perlin data structure
+  - DONE partially apply to get function suitable for mkFunc ctor
 
 - generate heightmap (tuned perlin noise)?
   - perlin:
-    - choose a grid
-    - generate a random vector for each grid point
-    - within the grid, for each corner, take dot product of vector from that corner with the vector
-      of the corner
-    - sum these values
+    - DONE choose a grid
+    - DONE generate a random vector for each grid point
+    - DONE within the grid, for each corner, take dot product of vector from that corner with the
+      vector of the corner
+    - DONE sum these values
+    - DONE normalise to 0->1
   - always zero at grid points
   - smoothing?
   - https://rtouti.github.io/graphics/perlin-noise-algorithm
