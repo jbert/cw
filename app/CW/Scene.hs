@@ -8,6 +8,7 @@ import qualified CW.Game.Building as Building
 import qualified CW.Game.Grid as Grid
 import qualified CW.Game.Grid.Pt as G
 import CW.Game.HeightMap (HeightMap)
+import qualified CW.Game.Map as Map
 import qualified CW.UI as UI
 import CW.UI.Button (Button (..))
 import qualified CW.UI.Circle as Circle
@@ -36,7 +37,8 @@ mk w buttonInputs gs
     g = Game.buildingGrid gs
     bs = Grid.toListUI g
     buildings = map (drawBuilding w) bs
-    dhm = drawHeightMap (Game.heightMap gs)
+    m = Game.map gs
+    dhm = drawHeightMap (Map.heightMap m)
     toDraw = dhm : buildings
     confDrawers = mkUI buttonInputs
 

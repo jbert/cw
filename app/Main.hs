@@ -10,6 +10,7 @@ import qualified CW.Game.Building as Building
 
 import qualified CW.Game.HeightMap as HeightMap
 
+import qualified CW.Game.Map as Map
 import qualified CW.SDL as SDL
 import CW.Scene (Scene)
 import qualified CW.Scene as Scene
@@ -45,16 +46,6 @@ buttonInputs =
     , (' ', ButtonSpace)
     ]
 
-buildingGridWidth :: Double
-buildingGridWidth = 0.01
-
--- buildingGridWidth = 0.005
-
--- buildingGridWidth = 0.05
-
-heightmapGridWidth :: Double
-heightmapGridWidth = buildingGridWidth / 2
-
 gameLoop :: (UI.Drawer d) => Chan (Maybe (Scene d)) -> Chan [Input] -> StateT Game.State IO ()
 gameLoop sceneChan inputChan = do
     tick
@@ -66,15 +57,24 @@ gameLoop sceneChan inputChan = do
     -- We rely on sending 'Nothing' on sceneChan for exit
     gameLoop sceneChan inputChan
 
-gameMain :: (UI.Drawer d) => Chan (Maybe (Scene d)) -> Chan [Input] -> IO ()
+buildingGridWidth :: Double
+buildingGridWidth = 0.01
+
+-- buildingGridWidth = 0.005
+
+-- buildingGridWidth = 0.05
+
+heightmapGridWidth :: Double
+heightmapGridWidth = buildingGridWidth / 2
+
 gameMain sceneChan inputChan = do
     -- let hm = HeightMap.mk heightmapGridWidth
     let
         -- seed = 4321
         -- g = Random.mkStdGen seed
         -- hm = HeightMap.perlin g buildingGridWidth 10
-        hm = HeightMap.island buildingGridWidth
-        initialState = Game.mk buildingGridWidth hm
+        m = Map.circle buildingGridWidth
+        initialState = Game.mk buildingGridWidth m
     gs <- execStateT (gameLoop sceneChan inputChan) initialState
     print gs
     return ()
