@@ -58,12 +58,15 @@
   - smoothing?
   - https://rtouti.github.io/graphics/perlin-noise-algorithm
     - FBM?
+  - DONE simple Island heightmap
 
 - highlight selected button?
 
-- add 'None' buildingMode (Nothing)
-  - Space sets None
+- DONE add 'None' buildingMode (Nothing)
+  - DONE Space sets None
   - ButtonCancel drawn at bottom (only when mode is not None)
+
+- label buttons with text
 
 - redo the text placement using toSDLRect
   - rename toSDLRect?

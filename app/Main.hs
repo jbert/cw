@@ -28,6 +28,8 @@ handleInput ButtonCircle = do
     modify (\s -> s{Game.buildingMode = Building.Relay})
 handleInput ButtonSquare = do
     modify (\s -> s{Game.buildingMode = Building.Blaster})
+handleInput ButtonSpace = do
+    modify (\s -> s{Game.buildingMode = Building.None})
 
 handleInputs :: Chan [Input] -> StateT Game.State IO ()
 handleInputs inputChan = do
@@ -38,6 +40,7 @@ buttonInputs :: [(Char, Input)]
 buttonInputs =
     [ ('1', ButtonCircle)
     , ('2', ButtonSquare)
+    , (' ', ButtonSpace)
     ]
 
 buildingGridWidth :: Double
@@ -65,8 +68,8 @@ gameMain :: Chan (Maybe Scene) -> Chan [Input] -> IO ()
 gameMain sceneChan inputChan = do
     -- let hm = HeightMap.mk heightmapGridWidth
     let
-        seed = 4321
-        g = Random.mkStdGen seed
+        -- seed = 4321
+        -- g = Random.mkStdGen seed
         -- hm = HeightMap.perlin g buildingGridWidth 10
         hm = HeightMap.island buildingGridWidth
         initialState = Game.mk buildingGridWidth hm
