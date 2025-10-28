@@ -2,10 +2,13 @@ module Main where
 
 import Control.Concurrent
 import Control.Monad.State
+import qualified System.Random as Random
 
 import qualified CW.Game as Game
 import qualified CW.Game.Building as Building
+
 import qualified CW.Game.HeightMap as HeightMap
+
 import qualified CW.SDL as SDL
 import CW.Scene (Scene)
 import qualified CW.Scene as Scene
@@ -25,6 +28,8 @@ handleInput ButtonCircle = do
     modify (\s -> s{Game.buildingMode = Building.Relay})
 handleInput ButtonSquare = do
     modify (\s -> s{Game.buildingMode = Building.Blaster})
+handleInput ButtonSpace = do
+    modify (\s -> s{Game.buildingMode = Building.None})
 
 handleInputs :: Chan [Input] -> StateT Game.State IO ()
 handleInputs inputChan = do
@@ -35,10 +40,15 @@ buttonInputs :: [(Char, Input)]
 buttonInputs =
     [ ('1', ButtonCircle)
     , ('2', ButtonSquare)
+    , (' ', ButtonSpace)
     ]
 
 buildingGridWidth :: Double
 buildingGridWidth = 0.01
+
+-- buildingGridWidth = 0.005
+
+-- buildingGridWidth = 0.05
 
 heightmapGridWidth :: Double
 heightmapGridWidth = buildingGridWidth / 2
@@ -56,8 +66,13 @@ gameLoop sceneChan inputChan = do
 
 gameMain :: Chan (Maybe Scene) -> Chan [Input] -> IO ()
 gameMain sceneChan inputChan = do
-    let hm = HeightMap.mk heightmapGridWidth
-    let initialState = Game.mk buildingGridWidth hm
+    -- let hm = HeightMap.mk heightmapGridWidth
+    let
+        -- seed = 4321
+        -- g = Random.mkStdGen seed
+        -- hm = HeightMap.perlin g buildingGridWidth 10
+        hm = HeightMap.island buildingGridWidth
+        initialState = Game.mk buildingGridWidth hm
     gs <- execStateT (gameLoop sceneChan inputChan) initialState
     print gs
     return ()

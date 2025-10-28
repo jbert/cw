@@ -1,62 +1,33 @@
-- DONE work out data flow for updating state based on input
-
-- DONE draw circle around last mouse click
-
-- DONE centre the circle
-
-- DONE push SDL config into Reader monad
-  - reader and state
-  - so "load font" can load path+font name from reader
-
-- DONE fix aspect ratio
-- DONE add info bar
-- NO no drawing in info bar
-- DONE create buttons in info bar
-- DONE pull drawRect up to UI layer as a Drawable
-- DONE have Scene.mk persist the ui
-  - how do we draw different button state?
-
-- DONE why does button only work once
-  - YES maybe a debug logging issue?
-
-- DONE have "last pressed button" state
-- DONE controls whether click draws square or circle
-- DONE keyboard shortcuts (1/2) for buttons in info bar
-- DONE accumulate drawables
-- DONE snap drawables to grid
-- DONE remove Pt from Building
-- DONE inject size into grid, match with drawing size
-
-- DONE parameterise grid on entity type
-- DONE share grid code for heightmap
-- DONE heightmap
-  - DONE hardcode initially
-  - serialise/deserialise to file?
-  - DONE on different grid size
-- DONE draw heightmap
-  - DONE filled rectangle on grid scale
-  - can we add/do we want contour lines?
-
-- DONE overdraw the heightmap rectangles to avoid edges
-  - DONE or round-up width+height somehow?
-
-- generate heightmap (tuned perlin noise)?
-  - perlin:
-    - choose a grid
-    - generate a random vector for each grid point
-    - within the grid, for each corner, take dot product of vector from that corner with the vector
-      of the corner
-    - sum these values
-  - always zero at grid points
-  - smoothing?
-  - https://rtouti.github.io/graphics/perlin-noise-algorithm
-    - FBM?
+- Have some kind of random terrain generation
+  - delete perlin code?
 
 - highlight selected button?
 
-- add 'None' buildingMode (Nothing)
-  - Space sets None
-  - ButtonCancel drawn at bottom (only when mode is not None)
+- ButtonCancel (space) drawn at bottom (only when mode is not None)
+
+- label buttons with text
 
 - redo the text placement using toSDLRect
   - rename toSDLRect?
+
+- add slime source points
+  - part of a 'Map'
+  - Map defines:
+    - HeightMap
+    - sources
+    - base location
+
+- work out how to draw slime
+  - colour intensity of depth
+
+- work out how to get slime to spread
+  - cellular automata?
+    - spread it out when you have "enough" stacked up for it to tick over to the adjacent cell
+
+- draw base
+
+- draw lines from "close enough" relays to base
+
+- and to each other
+
+- don't just draw them, represent them

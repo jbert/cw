@@ -17,3 +17,6 @@ neg (Pt x y) = Pt (-x) (-y)
 
 sub :: Pt -> Pt -> Pt
 sub a b = add a (neg b)
+
+dot :: Pt -> Pt -> Double
+dot (Pt ax ay) (Pt bx by) = ax * bx + ay * by

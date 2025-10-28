@@ -15,6 +15,7 @@ toSDL :: Char -> SDL.Keycode
 toSDL 'q' = SDL.KeycodeQ
 toSDL '1' = SDL.Keycode1
 toSDL '2' = SDL.Keycode2
+toSDL ' ' = SDL.KeycodeSpace
 toSDL _ = error "unmapped key"
 
 fromButtons :: [Button] -> KeyMap
