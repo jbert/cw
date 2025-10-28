@@ -21,11 +21,12 @@ mk w = fromFunc w f
 fromFunc :: Double -> (U.Pt -> Double) -> HeightMap
 fromFunc w f =
     List.foldr
-        (\p g -> Grid.set g p (f $ Grid.toUI hm p))
+        (\p g -> Grid.set g p (clamp . f $ Grid.toUI hm p))
         hm
         (Grid.pts hm)
   where
     hm = empty w
+    clamp x = max 0 (min x 1.0)
 
 empty :: Double -> HeightMap
 empty = Grid.mk 0.0
@@ -50,3 +51,12 @@ perlin :: (Random.SplitGen g) => g -> Double -> Int -> HeightMap
 perlin g heightMapW numPerlCells = fromFunc heightMapW (Perlin.sample perl)
   where
     perl = Perlin.mk g numPerlCells
+
+island :: Double -> HeightMap
+island heightMapW = fromFunc heightMapW circle
+  where
+    circle :: U.Pt -> Double
+    circle (U.Pt x y) = 1.0 - (x' * x' + y' * y') * 4
+      where
+        x' = x - 0.5
+        y' = y - 0.5

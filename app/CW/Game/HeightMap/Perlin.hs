@@ -1,5 +1,7 @@
 module CW.Game.HeightMap.Perlin where
 
+import Debug.Trace
+
 import qualified System.Random as Random
 
 import CW.Game.Grid.Pt (Pt (..))
@@ -35,12 +37,30 @@ cellWidth :: Perlin -> Double
 cellWidth perl = 1.0 / fromIntegral (numCells perl)
 
 sample :: Perlin -> U.Pt -> Double
+sample perl uiPt = trace ("R: " ++ show result ++ " u " ++ show u ++ " v " ++ show v) $ result
+  where
+    w = cellWidth perl
+    -- bl, br, tl, tr
+    corns = corners perl uiPt
+    grads = map (gradAt perl) corns
+    uiCorns = map (toUI w) corns
+    vs = map (U.sub uiPt) uiCorns
+    [bl, br, tl, tr] = map abs $ zipWith (U.dot) grads vs
+    (U.Pt xf yf) = head vs
+    -- u = fade (xf * w)
+    -- v = fade (yf * w)
+    u = trace ("bl " ++ show bl ++ " br " ++ show br ++ " tl " ++ show tl ++ " tr " ++ show tr) $ fade $ xf / (w * w)
+    v = fade $ yf / (w * w)
+    result = lerp u (lerp v bl tl) (lerp v br tr)
+
+{-
+sample :: Perlin -> U.Pt -> Double
 -- sample perl uiPt = trace ("SAMPLE: " ++ show v) v
 sample perl uiPt = v
   where
     w = cellWidth perl
     corns = corners perl uiPt
-    grads = map (get perl) corns
+    grads = map (gradAt perl) corns
     uiCorns = map (toUI w) corns
     vs = map (`U.sub` uiPt) uiCorns
     dots = zipWith U.dot grads vs
@@ -48,9 +68,18 @@ sample perl uiPt = v
     normalise x = (x + 0.4) / 0.8
     sd = sum dots
     v = normalise sd
+    -}
 
-get :: Perlin -> Pt -> U.Pt
-get perl (Pt x y) = (perl !! y) !! x
+--  https://rtouti.github.io/graphics/perlin-noise-algorithm
+
+lerp :: Double -> Double -> Double -> Double
+lerp t a b = a * t * (b - a)
+
+fade :: Double -> Double
+fade t = ((6 * t - 15) * t + 10) * t * t * t
+
+gradAt :: Perlin -> Pt -> U.Pt
+gradAt perl (Pt x y) = (perl !! y) !! x
 
 corners :: Perlin -> U.Pt -> [Pt]
 corners perl p = map (floorPt w) uiCs
@@ -70,10 +99,7 @@ toUI w (Pt x y) = U.Pt (iToUI x) (iToUI y)
     iToUI iv = fromIntegral iv * w
 
 floorPt :: Double -> U.Pt -> Pt
-floorPt w (U.Pt x y) = Pt (floorCoord w x) (floorCoord w y)
+floorPt w (U.Pt x y) = Pt (floorInt w x) (floorInt w y)
 
-floorCoord :: Double -> Double -> Int
-floorCoord step v = floor (v / step)
-
-rands :: (Random.RandomGen g) => g -> [Double]
-rands = Random.uniformRs (0.0, 1.0)
+floorInt :: Double -> Double -> Int
+floorInt step v = floor (v / step)

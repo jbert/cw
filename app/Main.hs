@@ -9,7 +9,6 @@ import qualified CW.Game.Building as Building
 
 import qualified CW.Game.HeightMap as HeightMap
 
--- import qualified CW.Game.HeightMap.Perlin as Perlin
 import qualified CW.SDL as SDL
 import CW.Scene (Scene)
 import qualified CW.Scene as Scene
@@ -44,6 +43,8 @@ buttonInputs =
 buildingGridWidth :: Double
 buildingGridWidth = 0.01
 
+-- buildingGridWidth = 0.005
+
 -- buildingGridWidth = 0.05
 
 heightmapGridWidth :: Double
@@ -66,7 +67,8 @@ gameMain sceneChan inputChan = do
     let
         seed = 4321
         g = Random.mkStdGen seed
-        hm = HeightMap.perlin g buildingGridWidth 10
+        -- hm = HeightMap.perlin g buildingGridWidth 10
+        hm = HeightMap.island buildingGridWidth
         initialState = Game.mk buildingGridWidth hm
     gs <- execStateT (gameLoop sceneChan inputChan) initialState
     print gs
