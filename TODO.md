@@ -1,3 +1,24 @@
+- rework drawing, then back to slime branch
+
+- need a better way to handle drawing
+  - drawers need a richer API
+  - drawLine
+  - drawRect
+  - drawFilledRect
+  - drawCircle
+  - drawFilledCircle
+  - all taking a colour _name_
+
+  - make this API a typeclass
+  - implement for SDL
+
+  - done in reader monad to ask for config (width/height)
+
+- map:
+  - draw sources
+  - create slime depthmap
+    - amount of slime over terrain
+
 - Have some kind of random terrain generation
   - delete perlin code?
 
