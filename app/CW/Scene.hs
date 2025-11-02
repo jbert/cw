@@ -21,30 +21,29 @@ import qualified CW.UI.Rect as Rect
 import CW.UI.Screen (Config (..))
 import qualified CW.UI.Screen as Screen
 
-data Scene = Scene
+data Scene d = Scene
     { ticks :: Integer
-    , drawables :: [UI.Drawer]
-    , buttonConfDrawables :: [UI.ConfigDrawer]
-    , rectFillables :: [UI.RectFiller]
+    , drawables :: [d -> IO ()]
+    , buttonConfDrawables :: d -> IO [Button]
     }
 
-mk :: Double -> [(Char, Input)] -> Game.State -> Maybe Scene
+mk :: (UI.Drawer d) => Double -> [(Char, Input)] -> Game.State -> Maybe (Scene d)
 mk w buttonInputs gs
     | Game.shouldQuit gs = Nothing
-    | otherwise = Just $ Scene ts ds [confDrawer] dhm
+    | otherwise = Just $ Scene ts toDraw confDrawers
   where
     ts = Game.ticks gs
     g = Game.buildingGrid gs
     bs = Grid.toListUI g
-    ds = map (drawBuilding w) bs
+    buildings = map (drawBuilding w) bs
     dhm = drawHeightMap (Game.heightMap gs)
-    confDrawer = mkUI buttonInputs
+    toDraw = dhm : buildings
+    confDrawers = mkUI buttonInputs
 
-drawHeightMap :: HeightMap -> [UI.RectFiller]
-drawHeightMap hm = map (\(h, r) -> UI.fillRect (RGB.scale h baseColour) r) rectPairs
+drawHeightMap :: (UI.Drawer d) => HeightMap -> d -> IO ()
+drawHeightMap hm d = do
+    mapM_ (\(h, r) -> UI.fillRect (RGB.scale h baseColour) r d) rectPairs
   where
-    -- drawHeightMap hm = map (\(h, r) -> UI.fillRect baseColour r) rectPairs
-
     baseColour = RGB 1.0 0.0 0.0
     sz = Grid.size hm - 1
     w = Grid.cellWidth hm
@@ -54,9 +53,9 @@ drawHeightMap hm = map (\(h, r) -> UI.fillRect (RGB.scale h baseColour) r) rectP
     ptPairs = map gridPtPairs gpts
     rectPairs = map (Bifunctor.second (\p -> Rect p $ Pt.add p (Pt w w))) ptPairs
 
-drawBuilding :: Double -> (Pt, Building) -> UI.Drawer
+drawBuilding :: (UI.Drawer d) => Double -> (Pt, Building) -> d -> IO ()
 drawBuilding w' (p, b) = case b of
-    Building.Relay -> Circle.drawCircle c
+    Building.Relay -> UI.drawCircle c
       where
         c = Circle.mk p w
     Building.Blaster -> UI.drawRect (Rect.mk bl tr)
@@ -75,17 +74,18 @@ rh conf = fromIntegral w / fromIntegral h
     w = Screen.width conf
     h = Screen.height conf
 
-mkUI :: [(Char, Input)] -> UI.ConfigDrawer
-mkUI buttonInputs conf dl = do
-    dl (Pt uil uit, Pt uil uib)
+mkUI :: (UI.Drawer d) => [(Char, Input)] -> d -> IO [Button]
+mkUI buttonInputs d = do
+    -- dl (Pt uil uit, Pt uil uib)
     let ppairs = zip [0 ..] buttonInputs
     let buttons = map (\(i, (s, inp)) -> Button (butRect i) s inp) ppairs
-    mapM_ (\(Button re _ _) -> UI.drawRect re dl) buttons
+    mapM_ (\(Button re _ _) -> UI.drawRect re d) buttons
     return buttons
   where
+    conf = UI.config d
     uit = 0.0
     uil = 1.0
-    uib = 1.0
+    -- uib = 1.0
     uir = rh conf
     eps = 0.01
     l = uil + eps
