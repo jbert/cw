@@ -25,26 +25,25 @@ data Scene d = Scene
     { ticks :: Integer
     , drawables :: [d -> IO ()]
     , buttonConfDrawables :: d -> IO [Button]
-    , rectFillables :: [UI.RectFiller]
     }
 
 mk :: (UI.Drawer d) => Double -> [(Char, Input)] -> Game.State -> Maybe (Scene d)
 mk w buttonInputs gs
     | Game.shouldQuit gs = Nothing
-    | otherwise = Just $ Scene ts ds confDrawers dhm
+    | otherwise = Just $ Scene ts toDraw confDrawers
   where
     ts = Game.ticks gs
     g = Game.buildingGrid gs
     bs = Grid.toListUI g
-    ds = map (drawBuilding w) bs
+    buildings = map (drawBuilding w) bs
     dhm = drawHeightMap (Game.heightMap gs)
+    toDraw = dhm : buildings
     confDrawers = mkUI buttonInputs
 
-drawHeightMap :: HeightMap -> [UI.RectFiller]
-drawHeightMap hm = map (\(h, r) -> UI.fillRect (RGB.scale h baseColour) r) rectPairs
+drawHeightMap :: (UI.Drawer d) => HeightMap -> d -> IO ()
+drawHeightMap hm d = do
+    mapM_ (\(h, r) -> UI.fillRect (RGB.scale h baseColour) r d) rectPairs
   where
-    -- drawHeightMap hm = map (\(h, r) -> UI.fillRect baseColour r) rectPairs
-
     baseColour = RGB 1.0 0.0 0.0
     sz = Grid.size hm - 1
     w = Grid.cellWidth hm

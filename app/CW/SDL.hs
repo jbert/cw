@@ -35,6 +35,10 @@ instance UI.Drawer SDLDrawer where
         let r = renderer sdld
         drawLine conf r (fr, to)
     config = config
+    fillRect rgb rect sdld = do
+        let conf = config sdld
+        let r = renderer sdld
+        fillRect conf r rect rgb
 
 toSDLV2 :: (MonadReader Config m) => Pt -> m (SDL.V2 CInt)
 toSDLV2 (Pt px py) = do
@@ -115,7 +119,7 @@ drawScene r scene = do
     SDL.rendererDrawColor r SDL.$= fg
 
     buttons <- liftIO $ Scene.buttonConfDrawables scene sdld
-    liftIO $ mapM_ (\fr -> fr (fillRect conf r)) (Scene.rectFillables scene)
+    -- liftIO $ mapM_ (\fr -> fr (fillRect conf r)) (Scene.rectFillables scene)
     liftIO $ mapM_ (\d -> d sdld) $ Scene.drawables scene
     -- let buttons = concat buttons'
 
