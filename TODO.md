@@ -21,7 +21,7 @@
   - NO done in reader monad to ask for config (width/height)
 
 - map:
-  - draw sources
+  - DONE draw sources
   - create slime depthmap
     - amount of slime over terrain
 

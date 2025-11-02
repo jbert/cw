@@ -39,8 +39,15 @@ mk w buttonInputs gs
     buildings = map (drawBuilding w) bs
     m = Game.map gs
     dhm = drawHeightMap (Map.heightMap m)
-    toDraw = dhm : buildings
+    ds = drawSources (Map.slimeSources m)
+    toDraw = dhm : ds : buildings
     confDrawers = mkUI buttonInputs
+
+drawSources :: (UI.Drawer d) => [Pt] -> d -> IO ()
+drawSources pts d = do
+    mapM_ (\pt -> UI.drawCircle (Circle.mk pt r) d) pts
+  where
+    r = 0.02
 
 drawHeightMap :: (UI.Drawer d) => HeightMap -> d -> IO ()
 drawHeightMap hm d = do
