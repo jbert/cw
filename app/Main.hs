@@ -12,6 +12,7 @@ import qualified CW.Game.HeightMap as HeightMap
 import qualified CW.SDL as SDL
 import CW.Scene (Scene)
 import qualified CW.Scene as Scene
+import qualified CW.UI as UI
 import CW.UI.Input (Input (..))
 
 tick :: StateT Game.State IO ()
@@ -53,7 +54,7 @@ buildingGridWidth = 0.01
 heightmapGridWidth :: Double
 heightmapGridWidth = buildingGridWidth / 2
 
-gameLoop :: Chan (Maybe Scene) -> Chan [Input] -> StateT Game.State IO ()
+gameLoop :: (UI.Drawer d) => Chan (Maybe (Scene d)) -> Chan [Input] -> StateT Game.State IO ()
 gameLoop sceneChan inputChan = do
     tick
     gs <- get
@@ -64,7 +65,7 @@ gameLoop sceneChan inputChan = do
     -- We rely on sending 'Nothing' on sceneChan for exit
     gameLoop sceneChan inputChan
 
-gameMain :: Chan (Maybe Scene) -> Chan [Input] -> IO ()
+gameMain :: (UI.Drawer d) => Chan (Maybe (Scene d)) -> Chan [Input] -> IO ()
 gameMain sceneChan inputChan = do
     -- let hm = HeightMap.mk heightmapGridWidth
     let

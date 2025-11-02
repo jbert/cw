@@ -21,24 +21,24 @@ import qualified CW.UI.Rect as Rect
 import CW.UI.Screen (Config (..))
 import qualified CW.UI.Screen as Screen
 
-data Scene = Scene
+data Scene d = Scene
     { ticks :: Integer
-    , drawables :: [UI.Drawer]
-    , buttonConfDrawables :: [UI.ConfigDrawer]
+    , drawables :: [d -> IO ()]
+    , buttonConfDrawables :: d -> IO [Button]
     , rectFillables :: [UI.RectFiller]
     }
 
-mk :: Double -> [(Char, Input)] -> Game.State -> Maybe Scene
+mk :: (UI.Drawer d) => Double -> [(Char, Input)] -> Game.State -> Maybe (Scene d)
 mk w buttonInputs gs
     | Game.shouldQuit gs = Nothing
-    | otherwise = Just $ Scene ts ds [confDrawer] dhm
+    | otherwise = Just $ Scene ts ds confDrawers dhm
   where
     ts = Game.ticks gs
     g = Game.buildingGrid gs
     bs = Grid.toListUI g
     ds = map (drawBuilding w) bs
     dhm = drawHeightMap (Game.heightMap gs)
-    confDrawer = mkUI buttonInputs
+    confDrawers = mkUI buttonInputs
 
 drawHeightMap :: HeightMap -> [UI.RectFiller]
 drawHeightMap hm = map (\(h, r) -> UI.fillRect (RGB.scale h baseColour) r) rectPairs
@@ -54,7 +54,7 @@ drawHeightMap hm = map (\(h, r) -> UI.fillRect (RGB.scale h baseColour) r) rectP
     ptPairs = map gridPtPairs gpts
     rectPairs = map (Bifunctor.second (\p -> Rect p $ Pt.add p (Pt w w))) ptPairs
 
-drawBuilding :: Double -> (Pt, Building) -> UI.Drawer
+drawBuilding :: (UI.Drawer d) => Double -> (Pt, Building) -> d -> IO ()
 drawBuilding w' (p, b) = case b of
     Building.Relay -> Circle.drawCircle c
       where
@@ -75,17 +75,18 @@ rh conf = fromIntegral w / fromIntegral h
     w = Screen.width conf
     h = Screen.height conf
 
-mkUI :: [(Char, Input)] -> UI.ConfigDrawer
-mkUI buttonInputs conf dl = do
-    dl (Pt uil uit, Pt uil uib)
+mkUI :: (UI.Drawer d) => [(Char, Input)] -> d -> IO [Button]
+mkUI buttonInputs d = do
+    -- dl (Pt uil uit, Pt uil uib)
     let ppairs = zip [0 ..] buttonInputs
     let buttons = map (\(i, (s, inp)) -> Button (butRect i) s inp) ppairs
-    mapM_ (\(Button re _ _) -> UI.drawRect re dl) buttons
+    mapM_ (\(Button re _ _) -> UI.drawRect re d) buttons
     return buttons
   where
+    conf = UI.config d
     uit = 0.0
     uil = 1.0
-    uib = 1.0
+    -- uib = 1.0
     uir = rh conf
     eps = 0.01
     l = uil + eps

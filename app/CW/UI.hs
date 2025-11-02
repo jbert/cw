@@ -8,23 +8,25 @@ import CW.UI.Screen (Config)
 
 type DrawLine = (Pt, Pt) -> IO ()
 
-type Drawer = DrawLine -> IO ()
-
 type FillRect = Rect -> RGB -> IO ()
 
 type RectFiller = FillRect -> IO ()
 
 type ConfigDrawer = Config -> DrawLine -> IO [Button]
 
-drawNothing :: DrawLine -> IO ()
+drawNothing :: (Drawer d) => d -> IO ()
 drawNothing _ = return ()
 
-drawRect :: Rect -> DrawLine -> IO ()
-drawRect (Rect (Pt l b) (Pt r t)) dl = do
-    _ <- dl (Pt l b, Pt r b)
-    _ <- dl (Pt r b, Pt r t)
-    _ <- dl (Pt r t, Pt l t)
-    _ <- dl (Pt l t, Pt l b)
+class Drawer d where
+    drawLine :: (Pt, Pt) -> d -> IO ()
+    config :: d -> Config
+
+drawRect :: (Drawer d) => Rect -> d -> IO ()
+drawRect (Rect (Pt l b) (Pt r t)) d = do
+    _ <- drawLine (Pt l b, Pt r b) d
+    _ <- drawLine (Pt r b, Pt r t) d
+    _ <- drawLine (Pt r t, Pt l t) d
+    _ <- drawLine (Pt l t, Pt l b) d
     return ()
 
 fillRect :: RGB -> Rect -> FillRect -> IO ()
