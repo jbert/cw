@@ -1,11 +1,14 @@
 - rework drawing, then back to slime branch
 
 - need a better way to handle drawing
-  - drawers need a richer API
-  - drawLine
-  - drawRect
-  - drawFilledRect
+  - DONE drawers need a richer API
+  - DONE drawLine
+  - DONE offer drawRect
+    - DONE fallback implementation over drawLine
+  - DONE fill sdlRect conversion (w and h?)
+  - DONE drawFilledRect
   - drawCircle
+    - fallback implementation over drawLine
   - drawFilledCircle
   - all taking a colour _name_
 

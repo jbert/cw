@@ -39,6 +39,11 @@ instance UI.Drawer SDLDrawer where
         let conf = config sdld
         let r = renderer sdld
         fillRect conf r rect rgb
+    drawRect rect sdld = do
+        let conf = config sdld
+        let r = renderer sdld
+        let sdlRect = runReader (toSDLRect rect) conf
+        SDL.drawRect r (Just sdlRect)
 
 toSDLV2 :: (MonadReader Config m) => Pt -> m (SDL.V2 CInt)
 toSDLV2 (Pt px py) = do
@@ -55,7 +60,7 @@ toSDL p = do
     return $ SDL.P sp
 
 toSDLRect :: (MonadReader Config m) => Rect -> m (SDL.Rectangle CInt)
-toSDLRect (Rect bl@(Pt b l) (Pt t r)) = do
+toSDLRect (Rect bl@(Pt l b) (Pt r t)) = do
     sdlBL <- toSDLV2 bl
     let w = r - l
     let h = t - b

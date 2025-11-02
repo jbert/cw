@@ -2,7 +2,8 @@ module Main where
 
 import Control.Concurrent
 import Control.Monad.State
-import qualified System.Random as Random
+
+-- import qualified System.Random as Random
 
 import qualified CW.Game as Game
 import qualified CW.Game.Building as Building
