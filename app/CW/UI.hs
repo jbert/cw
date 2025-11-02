@@ -1,5 +1,6 @@
 module CW.UI where
 
+import CW.UI.Circle (Circle (..))
 import CW.UI.Pt (Pt (..))
 import CW.UI.RGB (RGB (..))
 import CW.UI.Rect (Rect (..))
@@ -21,3 +22,12 @@ class Drawer d where
         _ <- drawLine (Pt l t, Pt l b) d
         return ()
     fillRect :: RGB -> Rect -> d -> IO ()
+    drawCircle :: Circle -> d -> IO ()
+    drawCircle (Circle (Pt x y) r) d = do
+        let numSteps = 20.0
+        let step = 2 * pi / numSteps
+        let steps = [0, step .. 2 * pi]
+        let xs = map ((+ x) . (* r) . cos) steps
+        let ys = map ((+ y) . (* r) . sin) steps
+        let pts = zipWith Pt xs ys
+        mapM_ (`drawLine` d) $ zip pts (tail pts)

@@ -55,7 +55,7 @@ drawHeightMap hm d = do
 
 drawBuilding :: (UI.Drawer d) => Double -> (Pt, Building) -> d -> IO ()
 drawBuilding w' (p, b) = case b of
-    Building.Relay -> Circle.drawCircle c
+    Building.Relay -> UI.drawCircle c
       where
         c = Circle.mk p w
     Building.Blaster -> UI.drawRect (Rect.mk bl tr)
