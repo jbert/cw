@@ -7,15 +7,18 @@
     - DONE fallback implementation over drawLine
   - DONE fill sdlRect conversion (w and h?)
   - DONE drawFilledRect
-  - drawCircle
-    - fallback implementation over drawLine
+  - DONE drawCircle
+    - DONE fallback implementation over drawLine
   - drawFilledCircle
   - all taking a colour _name_
 
-  - make this API a typeclass
-  - implement for SDL
+- move to sdl2-gfx
+  - provides Pos, Color, line etc
 
-  - done in reader monad to ask for config (width/height)
+  - DONE make this API a typeclass
+  - DONE implement for SDL
+
+  - NO done in reader monad to ask for config (width/height)
 
 - map:
   - draw sources
